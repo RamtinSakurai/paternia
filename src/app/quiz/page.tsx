@@ -6,14 +6,12 @@ import { QUESTIONS } from "@/data/questions";
 import { calculateScores, getTypeCode } from "@/lib/diagnosis";
 import type { Axis } from "@/data/questions";
 import {
-  trackQuizStart,
-  trackQuizComplete,
-  trackDiagnosisStarted,
-  trackDiagnosisCompleted,
-  trackQuestionAnswered,
+  trackDiagnosisStart,
+  trackDiagnosisComplete,
+  trackDiagnosisMilestone,
 } from "@/lib/analytics";
 
-const DOT_SIZES = [24, 30, 40, 30, 24];
+const DOT_SIZES = [34, 30, 26, 30, 34];
 const DOT_LABELS = ["反対", "", "中立", "", "同意"];
 const STORAGE_KEY = "moyou_quiz_progress";
 
@@ -58,8 +56,7 @@ export default function QuizPage() {
       // ignore
     }
     if (!restored) {
-      trackQuizStart();
-      trackDiagnosisStarted("full");
+      trackDiagnosisStart("full");
     }
     setHydrated(true);
   }, []);
@@ -89,7 +86,7 @@ export default function QuizPage() {
       setTimeout(() => {
         const newAnswers = [...answers, value];
         setAnswers(newAnswers);
-        trackQuestionAnswered("full", currentQ + 1, QUESTIONS.length);
+        trackDiagnosisMilestone(currentQ + 1, "full");
 
         if (currentQ + 1 >= QUESTIONS.length) {
           // Complete -- clear quiz progress, persist result
@@ -117,9 +114,8 @@ export default function QuizPage() {
           } catch {
             // ignore
           }
-          trackQuizComplete(code);
-          trackDiagnosisCompleted("full", code);
-          router.push(`/result?${params.toString()}`);
+          trackDiagnosisComplete("full");
+          router.push(`/result/?${params.toString()}`);
         } else {
           setCurrentQ(currentQ + 1);
           setSelected(null);
@@ -140,11 +136,11 @@ export default function QuizPage() {
   return (
     <div className="min-h-dvh flex flex-col px-5 pt-6 pb-10">
       {/* Progress */}
-      <div className="flex items-center gap-3 mb-2">
+      <div className="relative z-20 flex items-center gap-3 mb-2">
         <button
           onClick={handleBack}
           disabled={currentQ === 0}
-          className="text-text-muted disabled:opacity-20 hover:text-accent transition-colors p-1 -ml-1"
+          className="text-text-muted disabled:opacity-20 hover:text-accent transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center -ml-3"
           aria-label="前の質問へ"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -185,7 +181,7 @@ export default function QuizPage() {
       </div>
 
       {/* Question */}
-      <div className="flex-1 flex flex-col items-center justify-center gap-8 -mt-16">
+      <div className="flex-1 flex flex-col items-center justify-center gap-8 pb-16">
         <div
           key={currentQ}
           className={`flex flex-col items-center gap-10 w-full transition-all duration-300 ${
@@ -215,20 +211,28 @@ export default function QuizPage() {
             </div>
 
             {/* Dots with sub-labels */}
-            <div className="flex justify-center items-start gap-[clamp(16px,6vw,36px)]">
+            <div className="flex justify-center items-center gap-[clamp(8px,4vw,24px)]">
               {DOT_SIZES.map((size, i) => (
-                <div key={i} className="flex flex-col items-center gap-1.5">
+                <div key={i} className="flex flex-col items-center gap-1">
                   <button
-                    onClick={() => handleSelect(i)}
-                    className={`rounded-full border-2 transition-all duration-200 ${
-                      selected === i
-                        ? "border-accent bg-accent scale-110"
-                        : "border-text-muted/40 bg-transparent hover:border-accent/60 active:scale-110"
-                    }`}
-                    style={{ width: size, height: size }}
+                    type="button"
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      handleSelect(i);
+                    }}
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
                     aria-label={DOT_LABELS[i] || `${i + 1}/5`}
-                  />
-                  <span className="text-[10px] text-text-muted/60 h-3">
+                  >
+                    <span
+                      className={`block rounded-full border-2 transition-all duration-200 ${
+                        selected === i
+                          ? "border-accent bg-accent scale-110"
+                          : "border-text-muted/45 bg-transparent hover:border-accent/70 active:scale-110"
+                      }`}
+                      style={{ width: size, height: size }}
+                    />
+                  </button>
+                  <span className="text-[10px] text-text-muted/75 h-3">
                     {DOT_LABELS[i]}
                   </span>
                 </div>

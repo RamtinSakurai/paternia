@@ -11,8 +11,7 @@ function PageviewTracker() {
 
   useEffect(() => {
     if (!GA_ENABLED) return;
-    const url = pathname + (searchParams.toString() ? `?${searchParams.toString()}` : "");
-    pageview(url);
+    pageview(pathname, searchParams);
   }, [pathname, searchParams]);
 
   return null;
@@ -34,7 +33,9 @@ export default function GoogleAnalytics() {
           window.gtag = gtag;
           gtag('js', new Date());
           gtag('config', '${GA_ID}', {
-            send_page_view: false
+            send_page_view: false,
+            allow_google_signals: false,
+            allow_ad_personalization_signals: false
           });
         `}
       </Script>

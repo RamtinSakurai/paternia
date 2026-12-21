@@ -2,7 +2,7 @@
 
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import type { Scores } from "@/lib/diagnosis";
 import { getTypeCode, getTypeProfile } from "@/lib/diagnosis";
 import { UNIVERSAL_ARTICLES } from "@/data/type-profiles";
@@ -11,7 +11,14 @@ import PatternCanvas from "@/components/PatternCanvas";
 import HoroscopeFrame from "@/components/HoroscopeFrame";
 import ScoreBar from "@/components/ScoreBar";
 import Big5Summary from "@/components/Big5Summary";
-import { trackShare, trackResultView, trackNoteClick } from "@/lib/analytics";
+import {
+  trackShare,
+  trackResultView,
+  trackNoteClick,
+  trackResultImageSave,
+  trackCompatibilityClick,
+  trackRetryDiagnosis,
+} from "@/lib/analytics";
 
 function ResultContent() {
   const searchParams = useSearchParams();
@@ -39,13 +46,15 @@ function ResultContent() {
 
   const axes: Axis[] = ["O", "C", "E", "A", "N"];
   const [copied, setCopied] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const patternCanvasRef = useRef<HTMLCanvasElement>(null);
 
   // Redirect to quiz if accessed without scores + track view
   useEffect(() => {
     if (!hasAnyScore) {
-      router.replace("/quiz");
+      router.replace("/quiz/");
     } else {
-      trackResultView(profile.code);
+      trackResultView();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasAnyScore]);
@@ -56,8 +65,116 @@ function ResultContent() {
 
   const shareText = `模様診断: ${profile.name}\n${profile.catchCopy}\n\n#模様診断 #Big5`;
 
+  const handleSaveImage = () => {
+    const srcCanvas = patternCanvasRef.current;
+    if (!srcCanvas) return;
+
+    trackResultImageSave(isQuick ? "quick" : "full");
+
+    try {
+      const cardSize = 1080;
+      const out = document.createElement("canvas");
+      out.width = cardSize;
+      out.height = cardSize;
+      const ctx = out.getContext("2d");
+      if (!ctx) return;
+
+      // Warm Night background (Atlas palette)
+      ctx.fillStyle = "#0f0a18";
+      ctx.fillRect(0, 0, cardSize, cardSize);
+
+      // Subtle ambient radial glow
+      const glow = ctx.createRadialGradient(
+        cardSize / 2,
+        cardSize * 0.42,
+        60,
+        cardSize / 2,
+        cardSize * 0.42,
+        460
+      );
+      glow.addColorStop(0, "rgba(216, 187, 137, 0.14)");
+      glow.addColorStop(1, "rgba(15, 10, 24, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, cardSize, cardSize);
+
+      // Header wordmark
+      ctx.fillStyle = "#ead1a0";
+      ctx.font = "500 34px Georgia, serif";
+      ctx.textAlign = "center";
+      ctx.fillText("p a t e r n i a", cardSize / 2, 92);
+
+      // Pattern circle
+      const artSize = 520;
+      const artX = (cardSize - artSize) / 2;
+      const artY = 148;
+      const cx = cardSize / 2;
+      const cy = artY + artSize / 2;
+
+      // Outer & inner horoscope gold rings
+      ctx.strokeStyle = "rgba(216, 187, 137, 0.75)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, artSize / 2 + 26, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(216, 187, 137, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, artSize / 2 + 10, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Clipped circular pattern
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, artSize / 2, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(srcCanvas, artX, artY, artSize, artSize);
+      ctx.restore();
+
+      // Type metadata
+      ctx.fillStyle = "#d8bb89";
+      ctx.font = "600 28px sans-serif";
+      ctx.fillText(profile.code, cardSize / 2, 760);
+
+      ctx.fillStyle = "#ebe3e8";
+      ctx.font = "500 54px serif";
+      ctx.fillText(profile.name, cardSize / 2, 836);
+
+      ctx.fillStyle = "#b8a5c4";
+      ctx.font = "400 26px sans-serif";
+      ctx.fillText(profile.catchCopy, cardSize / 2, 898);
+
+      ctx.fillStyle = "rgba(122, 109, 136, 0.9)";
+      ctx.font = "400 22px sans-serif";
+      ctx.fillText("Big Five Personality Atlas  ·  paternia", cardSize / 2, 1010);
+
+      const dataUrl = out.toDataURL("image/png");
+      const link = document.createElement("a");
+      link.download = `paternia-${profile.code.toLowerCase()}.png`;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2200);
+    } catch {
+      // Fallback: save raw canvas if composition fails
+      try {
+        const link = document.createElement("a");
+        link.download = `paternia-${profile.code.toLowerCase()}.png`;
+        link.href = srcCanvas.toDataURL("image/png");
+        link.click();
+        setSaved(true);
+        setTimeout(() => setSaved(false), 2200);
+      } catch {
+        // ignore
+      }
+    }
+  };
+
   const handleShareX = () => {
-    trackShare("x", profile.code);
+    trackShare("x", "result");
     const url = window.location.href;
     const text = encodeURIComponent(shareText);
     const shareUrl = encodeURIComponent(url);
@@ -69,7 +186,7 @@ function ResultContent() {
   };
 
   const handleShareLine = () => {
-    trackShare("line", profile.code);
+    trackShare("line", "result");
     const url = window.location.href;
     const text = encodeURIComponent(`${shareText}\n${url}`);
     window.open(
@@ -80,7 +197,7 @@ function ResultContent() {
   };
 
   const handleCopy = async () => {
-    trackShare("copy", profile.code);
+    trackShare("copy", "result");
     try {
       await navigator.clipboard.writeText(`${shareText}\n${window.location.href}`);
       setCopied(true);
@@ -91,12 +208,14 @@ function ResultContent() {
   };
 
   const handleRestart = () => {
+    trackRetryDiagnosis(isQuick ? "quick" : "full");
     try {
       sessionStorage.removeItem("moyou_quiz_progress");
+      sessionStorage.removeItem("moyou_quick_progress");
     } catch {
       // ignore
     }
-    router.push("/quiz");
+    router.push("/quiz/");
   };
 
   return (
@@ -112,7 +231,7 @@ function ResultContent() {
           paternia
         </Link>
         <Link
-          href="/gallery"
+          href="/gallery/"
           className="text-[11px] text-text-muted hover:text-accent transition-colors tracking-wider"
           style={{ fontFamily: "var(--font-fredoka)" }}
         >
@@ -124,7 +243,7 @@ function ResultContent() {
       {isQuick && (
         <div className="flex justify-center mb-5 animate-fade-up">
           <Link
-            href="/quiz"
+            href="/quiz/"
             className="text-[11px] text-text-muted hover:text-accent transition-colors px-4 py-1.5 rounded-full bg-accent/10 border border-accent/20 hover:border-accent/40"
             style={{ fontFamily: "var(--font-kiwi-maru)" }}
           >
@@ -147,7 +266,7 @@ function ResultContent() {
           variant="detail"
           aspect={[scores.O, scores.C, scores.E, scores.A, scores.N]}
         >
-          <PatternCanvas scores={scores} size={256} />
+          <PatternCanvas scores={scores} size={256} canvasRef={patternCanvasRef} />
         </HoroscopeFrame>
 
         <div className="text-center">
@@ -169,6 +288,29 @@ function ResultContent() {
           <p className="text-[13px] text-text-muted leading-[1.8] max-w-[300px] px-3">
             {profile.catchCopy}
           </p>
+          <div className="mt-5 flex items-center justify-center gap-2.5 flex-wrap">
+            <button
+              type="button"
+              onClick={handleSaveImage}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-accent/15 border border-accent/40 text-[12px] text-accent hover:bg-accent/25 hover:border-accent/70 active:scale-[0.97] transition-all"
+              style={{ fontFamily: "var(--font-kiwi-maru)" }}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>{saved ? "画像を保存しました" : "模様画像を保存"}</span>
+            </button>
+            <Link
+              href={`/gallery/${profile.code}/`}
+              onClick={() => trackCompatibilityClick("result_free_compat")}
+              className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-bg-card border border-border text-[12px] text-text-muted hover:text-accent hover:border-accent/40 active:scale-[0.97] transition-all"
+              style={{ fontFamily: "var(--font-kiwi-maru)" }}
+            >
+              相性（◎/△）を見る →
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -235,7 +377,7 @@ function ResultContent() {
             href={profile.noteUrl}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => trackNoteClick(profile.code, "result")}
+            onClick={() => trackNoteClick("type_article", "result")}
             className="block p-5 rounded-2xl bg-gradient-to-br from-accent/15 via-bg-card to-bg-card
                        border border-accent/40 hover:border-accent/80 active:scale-[0.98]
                        transition-all"
@@ -330,7 +472,10 @@ function ResultContent() {
             href={UNIVERSAL_ARTICLES.compatibility.noteUrl}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => trackNoteClick("U1", "result")}
+            onClick={() => {
+              trackCompatibilityClick("result_note_card");
+              trackNoteClick("compatibility_map", "result");
+            }}
             className="block p-5 rounded-2xl bg-gradient-to-br from-amber-500/15 via-bg-card to-bg-card
                        border border-amber-400/40 hover:border-amber-400/80 active:scale-[0.98]
                        transition-all"
@@ -378,7 +523,7 @@ function ResultContent() {
             href={UNIVERSAL_ARTICLES.love.noteUrl}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => trackNoteClick("U2", "result")}
+            onClick={() => trackNoteClick("love_guide", "result")}
             className="block p-5 rounded-2xl bg-gradient-to-br from-rose-500/15 via-bg-card to-bg-card
                        border border-rose-400/40 hover:border-rose-400/80 active:scale-[0.98]
                        transition-all"
@@ -421,7 +566,29 @@ function ResultContent() {
         <p className="text-[11px] tracking-[0.2em] text-text-muted mb-1" style={{ fontFamily: "var(--font-fredoka)" }}>
           SHARE
         </p>
-        <div className="grid grid-cols-3 gap-2 w-full mb-1">
+        <div className="grid grid-cols-4 gap-2 w-full mb-1">
+          <button
+            type="button"
+            onClick={handleSaveImage}
+            className="flex flex-col items-center gap-1 py-3 bg-bg-card border border-border rounded-xl
+                       hover:border-accent/40 active:scale-[0.96] transition-all"
+            aria-label="模様画像を保存"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={saved ? "text-accent" : "text-text"}>
+              {saved ? (
+                <polyline points="20 6 9 17 4 12" />
+              ) : (
+                <>
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </>
+              )}
+            </svg>
+            <span className="text-[10px] text-text-muted">
+              {saved ? "保存済" : "画像保存"}
+            </span>
+          </button>
           <button
             onClick={handleShareX}
             className="flex flex-col items-center gap-1 py-3 bg-bg-card border border-border rounded-xl

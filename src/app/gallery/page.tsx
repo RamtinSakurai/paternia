@@ -72,7 +72,7 @@ export default function GalleryPage() {
 
       {/* CTA to quiz */}
       <Link
-        href="/quiz"
+        href="/quiz/"
         className="animate-fade-up stagger-1 mb-8 py-3 bg-accent/10 border border-accent/30 rounded-xl
                    text-accent text-sm font-medium tracking-wider text-center
                    hover:bg-accent/20 active:scale-[0.98] transition-all"
@@ -88,7 +88,7 @@ export default function GalleryPage() {
           return (
             <Link
               key={profile.code}
-              href={`/gallery/${profile.code}`}
+              href={`/gallery/${profile.code}/`}
               className={`animate-fade-up group flex flex-col items-center p-4 rounded-2xl transition-all
                          active:scale-[0.98] relative ${
                            isMine

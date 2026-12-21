@@ -7,7 +7,12 @@ import HoroscopeFrame from "@/components/HoroscopeFrame";
 import { getTypeKey, type Scores } from "@/lib/diagnosis";
 import { AXIS_LABELS } from "@/data/questions";
 import { UNIVERSAL_ARTICLES, type TypeProfile } from "@/data/type-profiles";
-import { trackGalleryTypeView, trackShare, trackNoteClick } from "@/lib/analytics";
+import {
+  trackGalleryTypeView,
+  trackShare,
+  trackNoteClick,
+  trackCompatibilityClick,
+} from "@/lib/analytics";
 
 interface Props {
   profile: TypeProfile;
@@ -34,13 +39,13 @@ export default function ClientView({ profile, good, bad }: Props) {
     } catch {
       // ignore
     }
-    trackGalleryTypeView(profile.code, mine);
+    trackGalleryTypeView(mine);
   }, [profile.code]);
 
   const shareText = `${profile.name}\n${profile.catchCopy}\n\n#模様診断 #Big5`;
 
   const handleShare = () => {
-    trackShare("x", profile.code);
+    trackShare("x", "gallery");
     const url = window.location.href;
     const text = encodeURIComponent(shareText);
     const shareUrl = encodeURIComponent(url);
@@ -89,7 +94,7 @@ export default function ClientView({ profile, good, bad }: Props) {
       {/* Top nav */}
       <div className="flex items-center justify-between mb-4">
         <Link
-          href="/gallery"
+          href="/gallery/"
           className="text-text-muted hover:text-accent transition-colors -ml-1 p-1"
           aria-label="ギャラリーに戻る"
         >
@@ -216,7 +221,7 @@ export default function ClientView({ profile, good, bad }: Props) {
               あなたのBig5スコア詳細、豆知識、性格プロファイルをお届けします。
             </p>
             <Link
-              href={`/result?${resultQuery}`}
+              href={`/result/?${resultQuery}`}
               className="block w-full py-3 bg-accent/20 border border-accent/40 rounded-xl
                          text-accent text-sm font-medium tracking-wider text-center
                          hover:bg-accent/30 active:scale-[0.98] transition-all"
@@ -233,7 +238,7 @@ export default function ClientView({ profile, good, bad }: Props) {
             href={profile.noteUrl}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => trackNoteClick(profile.code, isMine ? "gallery_own" : "gallery")}
+            onClick={() => trackNoteClick("type_article", isMine ? "gallery_own" : "gallery")}
             className="block p-5 rounded-2xl bg-gradient-to-br from-accent/15 via-bg-card to-bg-card
                        border border-accent/40 hover:border-accent/80 active:scale-[0.98]
                        transition-all"
@@ -301,7 +306,7 @@ export default function ClientView({ profile, good, bad }: Props) {
                     近日公開予定
                   </p>
                   <Link
-                    href="/quiz"
+                    href="/quiz/"
                     className="mt-2 px-6 py-2.5 bg-accent/20 border border-accent/40 rounded-xl
                                text-accent text-[13px] font-medium
                                hover:bg-accent/30 active:scale-[0.98] transition-all"
@@ -329,7 +334,10 @@ export default function ClientView({ profile, good, bad }: Props) {
             href={UNIVERSAL_ARTICLES.compatibility.noteUrl}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => trackNoteClick("U1", isMine ? "gallery_own" : "gallery")}
+            onClick={() => {
+              trackCompatibilityClick("gallery_note_card");
+              trackNoteClick("compatibility_map", isMine ? "gallery_own" : "gallery");
+            }}
             className="block p-5 rounded-2xl bg-gradient-to-br from-amber-500/15 via-bg-card to-bg-card
                        border border-amber-400/40 hover:border-amber-400/80 active:scale-[0.98]
                        transition-all"
@@ -377,7 +385,7 @@ export default function ClientView({ profile, good, bad }: Props) {
             href={UNIVERSAL_ARTICLES.love.noteUrl}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={() => trackNoteClick("U2", isMine ? "gallery_own" : "gallery")}
+            onClick={() => trackNoteClick("love_guide", isMine ? "gallery_own" : "gallery")}
             className="block p-5 rounded-2xl bg-gradient-to-br from-rose-500/15 via-bg-card to-bg-card
                        border border-rose-400/40 hover:border-rose-400/80 active:scale-[0.98]
                        transition-all"
@@ -433,7 +441,8 @@ export default function ClientView({ profile, good, bad }: Props) {
             {good.map((r) => (
               <Link
                 key={r.code}
-                href={`/gallery/${r.code}`}
+                href={`/gallery/${r.code}/`}
+                onClick={() => trackCompatibilityClick("gallery_good")}
                 className="flex flex-col items-center p-2 rounded-xl bg-bg-card border transition-all active:scale-[0.98]"
                 style={{
                   borderColor: "rgba(126,232,199,0.3)",
@@ -488,7 +497,8 @@ export default function ClientView({ profile, good, bad }: Props) {
             {bad.map((r) => (
               <Link
                 key={r.code}
-                href={`/gallery/${r.code}`}
+                href={`/gallery/${r.code}/`}
+                onClick={() => trackCompatibilityClick("gallery_bad")}
                 className="flex flex-col items-center p-2 rounded-xl bg-bg-card border transition-all active:scale-[0.98]"
                 style={{
                   borderColor: "rgba(255,155,155,0.25)",
@@ -540,7 +550,7 @@ export default function ClientView({ profile, good, bad }: Props) {
           X でシェアする
         </button>
         <Link
-          href="/gallery"
+          href="/gallery/"
           className="w-full py-3.5 bg-transparent border border-border rounded-xl
                      text-text-muted text-sm font-medium tracking-wider text-center
                      hover:border-text-muted/30 active:scale-[0.98] transition-all"

@@ -354,7 +354,7 @@ export default function Home() {
 
         {/* Primary CTA: Quick (10問・約1分) — defaultで目立たせる */}
         <button
-          onClick={() => router.push("/quick")}
+          onClick={() => router.push("/quick/")}
           className="animate-fade-up stagger-3 mt-2 relative group"
         >
           <div className="absolute inset-0 bg-accent/25 rounded-2xl blur-xl group-hover:bg-accent/35 transition-all" />
@@ -375,7 +375,7 @@ export default function Home() {
 
         {/* Secondary CTA: Full (45問・約4分) — same size as Primary, outline style */}
         <button
-          onClick={() => router.push("/quiz")}
+          onClick={() => router.push("/quiz/")}
           className="animate-fade-up stagger-4 mt-2 relative group"
         >
           <div
@@ -395,7 +395,7 @@ export default function Home() {
 
         {lastResult && (
           <button
-            onClick={() => router.push(`/result?${lastResult.query}`)}
+            onClick={() => router.push(`/result/?${lastResult.query}`)}
             className="animate-fade-up text-[12px] text-accent/80 hover:text-accent transition-colors underline underline-offset-4 decoration-accent/30 mt-1"
             style={{ fontFamily: "var(--font-kiwi-maru)" }}
           >
@@ -404,7 +404,7 @@ export default function Home() {
         )}
 
         <button
-          onClick={() => router.push("/gallery")}
+          onClick={() => router.push("/gallery/")}
           className="animate-fade-up stagger-4 text-[14px] text-text hover:text-accent transition-colors underline underline-offset-4 decoration-text-muted/60 mt-3"
           style={{ fontFamily: "var(--font-kiwi-maru)" }}
         >

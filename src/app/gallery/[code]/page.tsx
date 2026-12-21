@@ -22,7 +22,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `${SITE_URL}/gallery/${code}/`;
   const title = `${profile.name}(${code}) — Big5性格タイプ | paternia`;
   const description = `${profile.catchCopy}。${profile.summary.slice(0, 90)}`;
-  const ogImage = `/og/og-${code.toLowerCase()}.png`;
+  // 個別OGP画像 (public/og/og-<code>.png) を tiktok-slides/ogp-cards.html から配置するまでは
+  // 404防止のため共通OGP画像を使用する
+  const ogImage = "/og/og-paternia-default.png";
 
   return {
     title,

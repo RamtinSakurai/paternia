@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import type { Scores } from "@/lib/diagnosis";
 import type { Axis } from "@/data/questions";
 
@@ -8,6 +8,7 @@ interface Props {
   scores: Scores;
   size?: number;
   className?: string;
+  canvasRef?: RefObject<HTMLCanvasElement | null>;
 }
 
 // ============================================================
@@ -1533,8 +1534,14 @@ function pickDrawFn(scores: Scores): DrawFn {
 // ============================================================
 // Component
 // ============================================================
-export default function PatternCanvas({ scores, size = 320, className }: Props) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+export default function PatternCanvas({
+  scores,
+  size = 320,
+  className,
+  canvasRef: externalRef,
+}: Props) {
+  const internalRef = useRef<HTMLCanvasElement>(null);
+  const canvasRef = externalRef ?? internalRef;
   const animRef = useRef<number>(0);
   const pulseRef = useRef<number>(0); // 0 = no pulse, 1 = just tapped, decays
 
