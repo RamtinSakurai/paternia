@@ -10,6 +10,7 @@ const kiwiMaru = Kiwi_Maru({
   subsets: ["latin"],
   variable: "--font-kiwi-maru",
   display: "swap",
+  preload: false,
 });
 
 const zenKaku = Zen_Kaku_Gothic_New({
@@ -17,6 +18,7 @@ const zenKaku = Zen_Kaku_Gothic_New({
   subsets: ["latin"],
   variable: "--font-zen-kaku",
   display: "swap",
+  preload: false,
 });
 
 const fredoka = Fredoka({
@@ -39,6 +41,7 @@ const shippori = Shippori_Mincho({
   subsets: ["latin"],
   variable: "--font-shippori",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

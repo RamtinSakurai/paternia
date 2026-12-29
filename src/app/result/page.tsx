@@ -5,9 +5,11 @@ import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
 import type { Scores } from "@/lib/diagnosis";
 import { getTypeCode, getTypeProfile } from "@/lib/diagnosis";
+import { getCompatibility } from "@/lib/compatibility";
 import { UNIVERSAL_ARTICLES } from "@/data/type-profiles";
 import { AXIS_LABELS, type Axis } from "@/data/questions";
 import PatternCanvas from "@/components/PatternCanvas";
+import MiniPatternCanvas from "@/components/MiniPatternCanvas";
 import HoroscopeFrame from "@/components/HoroscopeFrame";
 import ScoreBar from "@/components/ScoreBar";
 import Big5Summary from "@/components/Big5Summary";
@@ -42,6 +44,7 @@ function ResultContent() {
 
   const code = searchParams.get("code") || getTypeCode(scores);
   const profile = getTypeProfile(scores);
+  const { good: goodMatches, bad: badMatches } = getCompatibility(profile);
   const isQuick = searchParams.get("mode") === "quick";
 
   const axes: Axis[] = ["O", "C", "E", "A", "N"];
@@ -382,12 +385,17 @@ function ResultContent() {
                        border border-accent/40 hover:border-accent/80 active:scale-[0.98]
                        transition-all"
           >
-            <p
-              className="text-[10px] text-accent/80 tracking-[0.25em] mb-3"
-              style={{ fontFamily: "var(--font-fredoka)" }}
-            >
-              READ DEEPER  ·  note
-            </p>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <p
+                className="text-[10px] text-accent/80 tracking-[0.25em]"
+                style={{ fontFamily: "var(--font-fredoka)" }}
+              >
+                READ DEEPER  ·  note
+              </p>
+              <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-accent/15 border border-accent/40 text-accent font-medium whitespace-nowrap">
+                有料note · ¥{(profile.notePrice ?? 600).toLocaleString()}
+              </span>
+            </div>
             <p
               className="text-[17px] text-text font-medium leading-[1.55] mb-3"
               style={{ fontFamily: "var(--font-kiwi-maru)" }}
@@ -397,12 +405,20 @@ function ResultContent() {
             <p className="text-[12px] text-text-muted leading-[1.85] mb-3">
               {profile.noteTitle}
             </p>
+            <div className="flex flex-wrap gap-1.5 mb-3">
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-bg-elevated border border-border text-text-muted">約7,000字</span>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-bg-elevated border border-border text-text-muted">論文引用付き</span>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-bg-elevated border border-border text-text-muted">30日ワーク収録</span>
+            </div>
             <p className="text-[11px] text-text-muted/80 leading-[1.85] mb-4">
-              恋愛で繰り返してしまう理由、仕事で輝く瞬間、疲れたときの処方箋まで。論文引用と30日ワーク付き、約7,000字。
+              恋愛で繰り返してしまう理由、仕事で輝く瞬間、疲れたときの処方箋まで。{profile.name}専用の実践ガイド。
             </p>
-            <div className="flex items-center justify-end">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] text-text-muted/70">
+                外部サイト（note.com）へ移動します
+              </span>
               <span className="text-[13px] text-accent font-medium whitespace-nowrap">
-                もっと自分を知る →
+                noteで読む（¥{(profile.notePrice ?? 600).toLocaleString()}） →
               </span>
             </div>
           </a>
@@ -459,6 +475,100 @@ function ResultContent() {
         </div>
       </section>
 
+      {/* Section 4.5: Free Compatibility Summary (◎ / △) */}
+      {(goodMatches.length > 0 || badMatches.length > 0) && (
+        <section className="mb-10 animate-fade-up stagger-6">
+          <h2
+            className="text-sm tracking-[0.2em] text-text-muted mb-2 text-center"
+            style={{ fontFamily: "var(--font-fredoka)" }}
+          >
+            COMPATIBILITY PREVIEW
+          </h2>
+          <p className="text-[11px] text-text-muted/80 text-center mb-5">
+            {profile.name}と相性のいいタイプ・ぶつかりやすいタイプ（無料）
+          </p>
+
+          {goodMatches.length > 0 && (
+            <div className="mb-4">
+              <p
+                className="text-[11px] tracking-[0.18em] mb-2.5 text-center"
+                style={{ fontFamily: "var(--font-fredoka)", color: "#7ee8c7" }}
+              >
+                ◎ 相性のいいタイプ TOP3
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {goodMatches.map((r) => (
+                  <Link
+                    key={r.code}
+                    href={`/gallery/${r.code}/`}
+                    onClick={() => trackCompatibilityClick("result_free_good")}
+                    className="flex flex-col items-center p-2.5 rounded-xl bg-bg-card border transition-all active:scale-[0.98]"
+                    style={{ borderColor: "rgba(126,232,199,0.3)" }}
+                  >
+                    <div className="w-[68px] h-[68px]">
+                      <MiniPatternCanvas
+                        primary={r.primaryAxis}
+                        secondary={r.secondaryAxis}
+                        size={68}
+                      />
+                    </div>
+                    <p
+                      className="text-[9px] tracking-wider mt-1.5"
+                      style={{ fontFamily: "var(--font-fredoka)", color: "#7ee8c7" }}
+                    >
+                      {r.code}
+                    </p>
+                    <p
+                      className="text-[11px] text-center mt-0.5 leading-tight"
+                      style={{ fontFamily: "var(--font-kiwi-maru)" }}
+                    >
+                      {r.name}
+                    </p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {badMatches.length > 0 && (
+            <div className="mb-4">
+              <p
+                className="text-[11px] tracking-[0.18em] mb-2.5 text-center"
+                style={{ fontFamily: "var(--font-fredoka)", color: "#ff9b9b" }}
+              >
+                △ ぶつかりやすいタイプ
+              </p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {badMatches.map((r) => (
+                  <Link
+                    key={r.code}
+                    href={`/gallery/${r.code}/`}
+                    onClick={() => trackCompatibilityClick("result_free_bad")}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-bg-card border text-[12px] text-text hover:border-accent/50 active:scale-[0.97] transition-all"
+                    style={{
+                      borderColor: "rgba(255,155,155,0.28)",
+                      fontFamily: "var(--font-kiwi-maru)",
+                    }}
+                  >
+                    <span
+                      className="text-[10px]"
+                      style={{ fontFamily: "var(--font-fredoka)", color: "#ff9b9b" }}
+                    >
+                      {r.code}
+                    </span>
+                    <span>{r.name}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <p className="text-[10px] text-text-muted/70 text-center leading-relaxed px-2">
+            ※ Big5理論に基づく傾向です。全19タイプとの恋愛・職場・友情の詳しい相性は下のガイドで解説しています。
+          </p>
+        </section>
+      )}
+
       {/* Section 4.6: Compatibility Universal CTA (U1) */}
       {UNIVERSAL_ARTICLES.compatibility.noteUrl && (
         <section className="mb-10 animate-fade-up stagger-6">
@@ -480,12 +590,20 @@ function ResultContent() {
                        border border-amber-400/40 hover:border-amber-400/80 active:scale-[0.98]
                        transition-all"
           >
-            <p
-              className="text-[10px] tracking-[0.25em] mb-3"
-              style={{ fontFamily: "var(--font-fredoka)", color: "#ffd154" }}
-            >
-              ALL 190 PAIRS  ·  note
-            </p>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <p
+                className="text-[10px] tracking-[0.25em]"
+                style={{ fontFamily: "var(--font-fredoka)", color: "#ffd154" }}
+              >
+                ALL 190 PAIRS  ·  note
+              </p>
+              <span
+                className="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 font-medium whitespace-nowrap"
+                style={{ color: "#ffd154" }}
+              >
+                有料note · ¥{UNIVERSAL_ARTICLES.compatibility.notePrice.toLocaleString()}
+              </span>
+            </div>
             <p
               className="text-[17px] text-text font-medium leading-[1.55] mb-3"
               style={{ fontFamily: "var(--font-kiwi-maru)" }}
@@ -495,15 +613,22 @@ function ResultContent() {
             <p className="text-[12px] text-text-muted leading-[1.85] mb-3">
               {UNIVERSAL_ARTICLES.compatibility.noteTitle}
             </p>
+            <div className="flex flex-wrap gap-1.5 mb-3">
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-bg-elevated border border-border text-text-muted">全190ペア網羅</span>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-bg-elevated border border-border text-text-muted">恋愛・職場・友情</span>
+            </div>
             <p className="text-[11px] text-text-muted/80 leading-[1.85] mb-4">
               {UNIVERSAL_ARTICLES.compatibility.description}
             </p>
-            <div className="flex items-center justify-end">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] text-text-muted/70">
+                外部サイト（note.com）へ移動します
+              </span>
               <span
                 className="text-[13px] font-medium whitespace-nowrap"
                 style={{ color: "#ffd154" }}
               >
-                190ペア全部を読む →
+                190ペア全部を読む（¥{UNIVERSAL_ARTICLES.compatibility.notePrice.toLocaleString()}） →
               </span>
             </div>
           </a>
@@ -528,12 +653,20 @@ function ResultContent() {
                        border border-rose-400/40 hover:border-rose-400/80 active:scale-[0.98]
                        transition-all"
           >
-            <p
-              className="text-[10px] tracking-[0.25em] mb-3"
-              style={{ fontFamily: "var(--font-fredoka)", color: "#ff8ab0" }}
-            >
-              ALL ABOUT LOVE  ·  note
-            </p>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <p
+                className="text-[10px] tracking-[0.25em]"
+                style={{ fontFamily: "var(--font-fredoka)", color: "#ff8ab0" }}
+              >
+                ALL ABOUT LOVE  ·  note
+              </p>
+              <span
+                className="text-[11px] px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/40 font-medium whitespace-nowrap"
+                style={{ color: "#ff8ab0" }}
+              >
+                有料note · ¥{UNIVERSAL_ARTICLES.love.notePrice.toLocaleString()}
+              </span>
+            </div>
             <p
               className="text-[17px] text-text font-medium leading-[1.55] mb-3"
               style={{ fontFamily: "var(--font-kiwi-maru)" }}
@@ -543,15 +676,23 @@ function ResultContent() {
             <p className="text-[12px] text-text-muted leading-[1.85] mb-3">
               {UNIVERSAL_ARTICLES.love.noteTitle}
             </p>
+            <div className="flex flex-wrap gap-1.5 mb-3">
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-bg-elevated border border-border text-text-muted">約9,200字</span>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-bg-elevated border border-border text-text-muted">別れの科学</span>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-bg-elevated border border-border text-text-muted">恋愛不安の処方箋</span>
+            </div>
             <p className="text-[11px] text-text-muted/80 leading-[1.85] mb-4">
               {UNIVERSAL_ARTICLES.love.description}
             </p>
-            <div className="flex items-center justify-end">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] text-text-muted/70">
+                外部サイト（note.com）へ移動します
+              </span>
               <span
                 className="text-[13px] font-medium whitespace-nowrap"
                 style={{ color: "#ff8ab0" }}
               >
-                恋愛の全体像を読む →
+                恋愛の全体像を読む（¥{UNIVERSAL_ARTICLES.love.notePrice.toLocaleString()}） →
               </span>
             </div>
           </a>
@@ -648,6 +789,16 @@ function ResultContent() {
           <br />
           Chamorro-Premuzic, Palmer & Schloss, Barrick & Mount, et al.
         </p>
+
+        <div className="flex items-center justify-center gap-4 mt-2 text-[11px] text-text-muted/70">
+          <Link href="/privacy/" className="hover:text-accent transition-colors underline underline-offset-4 decoration-border">
+            プライバシーポリシー
+          </Link>
+          <span aria-hidden>·</span>
+          <Link href="/terms/" className="hover:text-accent transition-colors underline underline-offset-4 decoration-border">
+            利用規約
+          </Link>
+        </div>
       </section>
     </div>
   );

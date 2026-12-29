@@ -172,6 +172,8 @@ export const trackNoteClick = (
 export const trackCompatibilityClick = (
   placement:
     | "result_free_compat"
+    | "result_free_good"
+    | "result_free_bad"
     | "result_note_card"
     | "gallery_good"
     | "gallery_bad"
