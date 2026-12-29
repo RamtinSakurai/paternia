@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import MiniPatternCanvas from "@/components/MiniPatternCanvas";
 import HoroscopeFrame from "@/components/HoroscopeFrame";
@@ -432,6 +433,16 @@ export default function Home() {
           >
             lit.link/kuromaku_shinri
           </a>
+        </div>
+
+        <div className="animate-fade-up stagger-5 flex items-center justify-center gap-4 mt-4 text-[11px] text-text-muted/70">
+          <Link href="/privacy/" className="hover:text-accent transition-colors underline underline-offset-4 decoration-border">
+            プライバシーポリシー
+          </Link>
+          <span aria-hidden>·</span>
+          <Link href="/terms/" className="hover:text-accent transition-colors underline underline-offset-4 decoration-border">
+            利用規約
+          </Link>
         </div>
       </div>
     </div>

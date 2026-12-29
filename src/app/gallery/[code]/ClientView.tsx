@@ -243,12 +243,17 @@ export default function ClientView({ profile, good, bad }: Props) {
                        border border-accent/40 hover:border-accent/80 active:scale-[0.98]
                        transition-all"
           >
-            <p
-              className="text-[10px] text-accent/80 tracking-[0.25em] mb-3"
-              style={{ fontFamily: "var(--font-fredoka)" }}
-            >
-              READ DEEPER  ·  note
-            </p>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <p
+                className="text-[10px] text-accent/80 tracking-[0.25em]"
+                style={{ fontFamily: "var(--font-fredoka)" }}
+              >
+                READ DEEPER  ·  note
+              </p>
+              <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-accent/15 border border-accent/40 text-accent font-medium whitespace-nowrap">
+                有料note · ¥{(profile.notePrice ?? 600).toLocaleString()}
+              </span>
+            </div>
             <p
               className="text-[17px] text-text font-medium leading-[1.55] mb-3"
               style={{ fontFamily: "var(--font-kiwi-maru)" }}
@@ -265,9 +270,12 @@ export default function ClientView({ profile, good, bad }: Props) {
                 ? "恋愛で繰り返してしまう理由、仕事で輝く瞬間、疲れたときの処方箋まで。論文引用と30日ワーク付き、約7,000字。"
                 : "このタイプが恋愛で陥るパターン、仕事で輝く瞬間、日常の乗り越え方まで。論文引用と30日ワーク付き、約7,000字。"}
             </p>
-            <div className="flex items-center justify-end">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] text-text-muted/70">
+                外部サイト（note.com）へ移動します
+              </span>
               <span className="text-[13px] text-accent font-medium whitespace-nowrap">
-                {isMine ? "もっと自分を" : "もっと"}知る →
+                noteで読む（¥{(profile.notePrice ?? 600).toLocaleString()}） →
               </span>
             </div>
           </a>
@@ -342,12 +350,20 @@ export default function ClientView({ profile, good, bad }: Props) {
                        border border-amber-400/40 hover:border-amber-400/80 active:scale-[0.98]
                        transition-all"
           >
-            <p
-              className="text-[10px] tracking-[0.25em] mb-3"
-              style={{ fontFamily: "var(--font-fredoka)", color: "#ffd154" }}
-            >
-              ALL 190 PAIRS  ·  note
-            </p>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <p
+                className="text-[10px] tracking-[0.25em]"
+                style={{ fontFamily: "var(--font-fredoka)", color: "#ffd154" }}
+              >
+                ALL 190 PAIRS  ·  note
+              </p>
+              <span
+                className="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 font-medium whitespace-nowrap"
+                style={{ color: "#ffd154" }}
+              >
+                有料note · ¥{UNIVERSAL_ARTICLES.compatibility.notePrice.toLocaleString()}
+              </span>
+            </div>
             <p
               className="text-[17px] text-text font-medium leading-[1.55] mb-3"
               style={{ fontFamily: "var(--font-kiwi-maru)" }}
@@ -360,12 +376,15 @@ export default function ClientView({ profile, good, bad }: Props) {
             <p className="text-[11px] text-text-muted/80 leading-[1.85] mb-4">
               {UNIVERSAL_ARTICLES.compatibility.description}
             </p>
-            <div className="flex items-center justify-end">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] text-text-muted/70">
+                外部サイト（note.com）へ移動します
+              </span>
               <span
                 className="text-[13px] font-medium whitespace-nowrap"
                 style={{ color: "#ffd154" }}
               >
-                190ペア全部を読む →
+                190ペア全部を読む（¥{UNIVERSAL_ARTICLES.compatibility.notePrice.toLocaleString()}） →
               </span>
             </div>
           </a>
@@ -390,12 +409,20 @@ export default function ClientView({ profile, good, bad }: Props) {
                        border border-rose-400/40 hover:border-rose-400/80 active:scale-[0.98]
                        transition-all"
           >
-            <p
-              className="text-[10px] tracking-[0.25em] mb-3"
-              style={{ fontFamily: "var(--font-fredoka)", color: "#ff8ab0" }}
-            >
-              ALL ABOUT LOVE  ·  note
-            </p>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <p
+                className="text-[10px] tracking-[0.25em]"
+                style={{ fontFamily: "var(--font-fredoka)", color: "#ff8ab0" }}
+              >
+                ALL ABOUT LOVE  ·  note
+              </p>
+              <span
+                className="text-[11px] px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-400/40 font-medium whitespace-nowrap"
+                style={{ color: "#ff8ab0" }}
+              >
+                有料note · ¥{UNIVERSAL_ARTICLES.love.notePrice.toLocaleString()}
+              </span>
+            </div>
             <p
               className="text-[17px] text-text font-medium leading-[1.55] mb-3"
               style={{ fontFamily: "var(--font-kiwi-maru)" }}
@@ -408,12 +435,15 @@ export default function ClientView({ profile, good, bad }: Props) {
             <p className="text-[11px] text-text-muted/80 leading-[1.85] mb-4">
               {UNIVERSAL_ARTICLES.love.description}
             </p>
-            <div className="flex items-center justify-end">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10px] text-text-muted/70">
+                外部サイト（note.com）へ移動します
+              </span>
               <span
                 className="text-[13px] font-medium whitespace-nowrap"
                 style={{ color: "#ff8ab0" }}
               >
-                恋愛の全体像を読む →
+                恋愛の全体像を読む（¥{UNIVERSAL_ARTICLES.love.notePrice.toLocaleString()}） →
               </span>
             </div>
           </a>
@@ -558,6 +588,15 @@ export default function ClientView({ profile, good, bad }: Props) {
         >
           ギャラリーに戻る
         </Link>
+        <div className="flex items-center justify-center gap-4 mt-4 text-[11px] text-text-muted/70">
+          <Link href="/privacy/" className="hover:text-accent transition-colors underline underline-offset-4 decoration-border">
+            プライバシーポリシー
+          </Link>
+          <span aria-hidden>·</span>
+          <Link href="/terms/" className="hover:text-accent transition-colors underline underline-offset-4 decoration-border">
+            利用規約
+          </Link>
+        </div>
       </div>
       </div>
     </>

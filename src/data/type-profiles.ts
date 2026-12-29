@@ -49,7 +49,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: 緻密なパズル、古典音楽、夜の星空観察",
     },
     noteUrl: "https://note.com/paternia/n/n7ec1e1408b96",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「星の設計者」のための、アイデアを形にする戦略",
   },
   OE: {
@@ -66,7 +66,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: 新しい音楽ジャンル、旅行、アートフェスティバル",
     },
     noteUrl: "https://note.com/paternia/n/n6f998848db1c",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「虹色の旅人」のための、100の興味を武器にする生き方",
   },
   OA: {
@@ -83,7 +83,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: 水墨画、自然散策、短歌・俳句",
     },
     noteUrl: "https://note.com/paternia/n/nda12eb567c5f",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「墨の語り部」のための、センスを貴重資源として使う生き方",
   },
   ON: {
@@ -100,7 +100,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: シュルレアリスム絵画、不条理文学、迷宮的なゲーム",
     },
     noteUrl: "https://note.com/paternia/n/nad568ddd6c46",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「夢の建築家」のための、闇を作品に変える設計図",
   },
 
@@ -119,7 +119,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: 顕微鏡、ドキュメンタリー、博物館巡り",
     },
     noteUrl: "https://note.com/paternia/n/n3e9079bac640",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「氷の観測者」のための、論理と感情を翻訳する技術書",
   },
   CE: {
@@ -136,7 +136,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: 戦略ゲーム、時間管理術、効率化ハック",
     },
     noteUrl: "https://note.com/paternia/n/nf22d31a35d73",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「道筋の司令」のための、任せる技術を作る設計図",
   },
   CA: {
@@ -153,7 +153,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: 和菓子、茶道、伝統工芸、時代小説",
     },
     noteUrl: "https://note.com/paternia/n/n46106a2644cf",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「藍色の守り手」のための、続ける力を武器に変える方法",
   },
   CN: {
@@ -170,7 +170,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: 手帳、整理術、クラシック音楽、静かなカフェ",
     },
     noteUrl: "https://note.com/paternia/n/n44d4c760c703",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「震えの書記」のための、心配性を武器に変える不安の再評価帳",
   },
 
@@ -189,7 +189,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: ライブ、フェス、パーティー、斬新なファッション",
     },
     noteUrl: "https://note.com/paternia/n/n8279db7be6a4",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「夜空の革命児」のための、燃え尽きない革新者設計",
   },
   EC: {
@@ -206,7 +206,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: 格式ある場、歴史書、クラシックなスーツ",
     },
     noteUrl: "https://note.com/paternia/n/n1c48c79e318d",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「黄金の王」のための、弱さを戦略的に見せる技術",
   },
   EA: {
@@ -223,7 +223,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: ホームパーティー、お祭り、カフェ巡り、SNS",
     },
     noteUrl: "https://note.com/paternia/n/n4dd04ebb130d",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「祭りの先導者」のための、みんなの太陽から降りる方法",
   },
   EN: {
@@ -240,7 +240,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: ロック、インスタレーションアート、激しい映画",
     },
     noteUrl: "https://note.com/paternia/n/n0d9b73218f7a",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「赤色の咆哮」のための、感情の洪水を創造に変える技術",
   },
 
@@ -259,7 +259,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: 森林浴、ガーデニング、人生相談、エコな暮らし",
     },
     noteUrl: "https://note.com/paternia/n/n51c6d7d16a62",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「森を紡ぐ者」のための、与えすぎないギバー再設計の書",
   },
   AC: {
@@ -276,7 +276,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: 手芸、お菓子作り、読書、動物と暮らす",
     },
     noteUrl: "https://note.com/paternia/n/n92d982f202ba",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「毛糸の匠」のための、見えない努力を愛に変える方法",
   },
   AE: {
@@ -293,7 +293,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: お茶、カフェ、ゆっくりした映画、犬との散歩",
     },
     noteUrl: "https://note.com/paternia/n/n784129cd1d88",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「陽だまりの主」のための、共感を枯らさない境界線の引き方",
   },
   AN: {
@@ -310,7 +310,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: 詩集、ピアノ曲、日記、静かな雨の日",
     },
     noteUrl: "https://note.com/paternia/n/n54da2b7a0225",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「花びらの詩」のためのHSP完全生存戦略",
   },
 
@@ -329,7 +329,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: 夜の散歩、ホラー映画、哲学書、長時間の思考",
     },
     noteUrl: "https://note.com/paternia/n/n5274433002ea",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「時を溶かす者」のための、欠点を作品に変える生存戦略",
   },
   NC: {
@@ -346,8 +346,8 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: 万年筆、タイムログ、ルーティン、クラシック音楽",
     },
     noteUrl: "https://note.com/paternia/n/n8b2a4f47ebc9",
-    notePrice: 300,
-    noteTitle: "「点描の巡礼」のための、完璧主義を手放ための練習帳",
+    notePrice: 600,
+    noteTitle: "「点描の巡礼」のための、完璧主義を手放すための練習帳",
   },
   NE: {
     code: "NE",
@@ -363,7 +363,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: ニュース、社会派ドキュメンタリー、討論番組",
     },
     noteUrl: "https://note.com/paternia/n/nc0a2dd0f4818",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「警鐘を鳴らす者」のための、不安を使命に変える設計図",
   },
   NA: {
@@ -380,7 +380,7 @@ export const TYPE_PROFILES: Record<string, TypeProfile> = {
       lifestyle: "好きそうなもの: 雨の日のカフェ、エッセイ、ジャズ、静かな友情",
     },
     noteUrl: "https://note.com/paternia/n/n2c93ef153753",
-    notePrice: 300,
+    notePrice: 600,
     noteTitle: "「雨音の詩人」のための、憂いを美しさに変える生き方",
   },
 };
@@ -402,7 +402,7 @@ export const UNIVERSAL_ARTICLES: Record<string, UniversalArticle> = {
   compatibility: {
     code: "U1",
     noteUrl: "https://note.com/paternia/n/naf0879b276dd",
-    notePrice: 300,
+    notePrice: 400,
     noteTitle: "Big5 × 20タイプ 相性マトリクス完全版 — 190ペアの全地図",
     tagline: "あの人と、なぜ疲れるのか。なぜ続くのか。",
     description:
@@ -411,7 +411,7 @@ export const UNIVERSAL_ARTICLES: Record<string, UniversalArticle> = {
   love: {
     code: "U2",
     noteUrl: "https://note.com/paternia/n/n96b52e529b80",
-    notePrice: 300,
+    notePrice: 980,
     noteTitle: "【Big5で解く】恋愛完全ガイド — 愛し方・別れのパターン・恋愛不安の処方箋",
     tagline: "なぜいつも同じパターンで、恋は終わるのか。",
     description:
@@ -420,7 +420,7 @@ export const UNIVERSAL_ARTICLES: Record<string, UniversalArticle> = {
   intro: {
     code: "00",
     noteUrl: "https://note.com/paternia/n/n324dd7c74730",
-    notePrice: 300,
+    notePrice: 0,
     noteTitle: "paternia(パターニア)について — あなたの性格が模様になる、Big5診断と20タイプ別の生存戦略",
     tagline: "paternia について、はじめに。",
     description:
